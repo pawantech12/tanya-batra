@@ -4,11 +4,33 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Search, ArrowUpRight } from "lucide-react";
 import axios from "axios";
+import { motion, useReducedMotion } from "motion/react";
+
+const MotionLink = motion(Link);
 
 const ProjectClientPage = () => {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+
+  const reduceMotion = Boolean(useReducedMotion());
+
+  const sectionTransition = {
+    duration: 1,
+    ease: [0.22, 1, 0.36, 1],
+  };
+
+  const cardTransition = {
+    duration: 0.9,
+    ease: [0.22, 1, 0.36, 1],
+  };
+
+  const sectionAnimation = {
+    initial: reduceMotion ? false : { opacity: 0, y: 32 },
+    whileInView: reduceMotion ? undefined : { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.12 },
+    transition: sectionTransition,
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -35,7 +57,11 @@ const ProjectClientPage = () => {
 
   return (
     <main className="w-full overflow-hidden bg-white dark:bg-[#0b1120]">
-      <section className="border-b border-[#edf1f7] bg-white px-5 pb-14 pt-16 transition-colors duration-300 dark:border-neutral-800 dark:bg-[#0b1120] sm:px-8 sm:pb-16 sm:pt-20 lg:px-10 lg:pb-20 lg:pt-24">
+      {/* Hero Section */}
+      <motion.section
+        {...sectionAnimation}
+        className="border-b border-[#edf1f7] bg-white px-5 pb-14 pt-16 transition-colors duration-300 dark:border-neutral-800 dark:bg-[#0b1120] sm:px-8 sm:pb-16 sm:pt-20 lg:px-10 lg:pb-20 lg:pt-24"
+      >
         <div className="mx-auto w-full max-w-[1280px]">
           <div className="group/hero max-w-[720px]">
             <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-[#c7d5ff] bg-[#eef2ff] px-4 py-2 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#496cbf]/60 hover:shadow-[0_5px_15px_rgba(73,108,191,0.1)] dark:border-[#496cbf]/40 dark:bg-[#496cbf]/10">
@@ -63,9 +89,13 @@ const ProjectClientPage = () => {
             </p>
           </div>
         </div>
-      </section>
+      </motion.section>
 
-      <section className="bg-white px-5 py-7 transition-colors duration-300 dark:bg-[#0b1120] sm:px-8 sm:py-8 lg:px-10">
+      {/* Search Section */}
+      <motion.section
+        {...sectionAnimation}
+        className="bg-white px-5 py-7 transition-colors duration-300 dark:bg-[#0b1120] sm:px-8 sm:py-8 lg:px-10"
+      >
         <div className="mx-auto w-full max-w-[1280px]">
           <div className="group/search relative">
             <input
@@ -84,9 +114,13 @@ const ProjectClientPage = () => {
             />
           </div>
         </div>
-      </section>
+      </motion.section>
 
-      <section className="bg-[#f7f9fc] px-5 py-12 transition-colors duration-300 dark:bg-[#0d1423] sm:px-8 sm:py-14 lg:px-10 lg:py-16">
+      {/* Projects Section */}
+      <motion.section
+        {...sectionAnimation}
+        className="bg-[#f7f9fc] px-5 py-12 transition-colors duration-300 dark:bg-[#0d1423] sm:px-8 sm:py-14 lg:px-10 lg:py-16"
+      >
         <div className="mx-auto w-full max-w-[1280px]">
           <div className="group/heading mb-9 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -140,7 +174,12 @@ const ProjectClientPage = () => {
               ))}
             </div>
           ) : filteredProjects.length === 0 ? (
-            <div className="group/empty flex min-h-[350px] flex-col items-center justify-center px-4 py-16 text-center">
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={cardTransition}
+              className="group/empty flex min-h-[350px] flex-col items-center justify-center px-4 py-16 text-center"
+            >
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-[11px] border border-[#cbd8ff] bg-[#eef2ff] text-[#496cbf] transition-all duration-300 group-hover/empty:scale-110 group-hover/empty:border-[#496cbf] group-hover/empty:bg-[#496cbf] group-hover/empty:text-white group-hover/empty:shadow-[0_8px_20px_rgba(73,108,191,0.15)] dark:border-[#496cbf]/30 dark:bg-[#496cbf]/10">
                 <Search
                   size={21}
@@ -156,13 +195,20 @@ const ProjectClientPage = () => {
               <p className="max-w-[360px] font-['Inter'] text-[13px] font-normal leading-[1.6] text-[#91a2bc] transition-colors duration-300 group-hover/empty:text-[#647795] dark:text-neutral-400 sm:text-[14px]">
                 No projects match your search. Try a different keyword.
               </p>
-            </div>
+            </motion.div>
           ) : (
             <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
-              {filteredProjects.map((project) => (
-                <Link
+              {filteredProjects.map((project, index) => (
+                <MotionLink
                   key={project._id}
                   href={`/projects/${project._id}`}
+                  initial={reduceMotion ? false : { opacity: 0, y: 28 }}
+                  whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  transition={{
+                    ...cardTransition,
+                    delay: reduceMotion ? 0 : (index % 3) * 0.12,
+                  }}
                   className="group/project relative flex min-w-0 flex-col overflow-hidden rounded-[13px] border border-[#e1e8f3] bg-white shadow-[0_2px_8px_rgba(24,34,56,0.015)] transition-all duration-300 ease-out hover:-translate-y-[4px] hover:border-[#496cbf]/50 hover:shadow-[0_14px_32px_rgba(24,34,56,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#496cbf] focus-visible:ring-offset-2 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-[#496cbf]/50 dark:hover:shadow-[0_14px_32px_rgba(0,0,0,0.25)]"
                 >
                   <div className="relative h-[190px] w-full shrink-0 overflow-hidden bg-[#eef2f8] dark:bg-neutral-800 sm:h-[200px] lg:h-[205px]">
@@ -228,12 +274,12 @@ const ProjectClientPage = () => {
                       )}
                     </div>
                   </div>
-                </Link>
+                </MotionLink>
               ))}
             </div>
           )}
         </div>
-      </section>
+      </motion.section>
     </main>
   );
 };

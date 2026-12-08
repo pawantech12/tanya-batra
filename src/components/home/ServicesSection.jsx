@@ -2,7 +2,7 @@
 
 import axios from "axios";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as LucideIcons from "lucide-react";
 
 import {
@@ -15,6 +15,8 @@ import {
   Database,
   Layers,
 } from "lucide-react";
+
+import { motion, useInView, useReducedMotion } from "motion/react";
 
 const serviceThemes = [
   {
@@ -81,13 +83,108 @@ function getServiceTags(service) {
   return "";
 }
 
-function ServiceCard({ service, index }) {
+// Animation variants
+
+const fadeLeftVariants = {
+  hidden: {
+    opacity: 0,
+    x: -35,
+  },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: 0.8,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+const fadeRightVariants = {
+  hidden: {
+    opacity: 0,
+    x: 35,
+  },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: 0.8,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: {
+    opacity: 0,
+    y: 38,
+    scale: 0.97,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.75,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+const staggerContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.15,
+      delayChildren: 0.08,
+    },
+  },
+};
+
+const footerVariants = {
+  hidden: {
+    opacity: 0,
+    y: 25,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.7,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+function ServiceCard({ service, index, reduceMotion }) {
   const theme = getServiceTheme(service, index);
   const Icon = getServiceIcon(service, index);
   const tags = getServiceTags(service);
 
   return (
-    <article className="group relative flex min-h-[232px] flex-col overflow-hidden rounded-[12px] border border-[#E1E8F3] bg-white p-[24px] transition-all duration-300 ease-out hover:-translate-y-[4px] hover:border-[#C7D2FE] hover:shadow-[0_16px_38px_rgba(24,34,56,0.08)] active:translate-y-0">
+    <motion.article
+      variants={reduceMotion ? {} : cardVariants}
+      whileHover={
+        reduceMotion
+          ? undefined
+          : {
+              y: -5,
+              transition: {
+                duration: 0.3,
+                ease: "easeOut",
+              },
+            }
+      }
+      whileTap={
+        reduceMotion
+          ? undefined
+          : {
+              scale: 0.985,
+            }
+      }
+      className="group relative flex min-h-[232px] flex-col overflow-hidden rounded-[12px] border border-[#E1E8F3] bg-white p-[24px] transition-all duration-300 ease-out hover:-translate-y-[4px] hover:border-[#C7D2FE] hover:shadow-[0_16px_38px_rgba(24,34,56,0.08)] active:translate-y-0"
+    >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#496CBF] transition-transform duration-500 ease-out group-hover:scale-x-100" />
 
       <div className="flex items-center justify-between">
@@ -141,16 +238,22 @@ function ServiceCard({ service, index }) {
           />
         </Link>
       </div>
-    </article>
+    </motion.article>
   );
 }
 
-function ServiceSkeleton() {
+function ServiceSkeleton({ reduceMotion }) {
   return (
-    <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
+    <motion.div
+      variants={reduceMotion ? {} : staggerContainerVariants}
+      initial={reduceMotion ? false : "hidden"}
+      animate="visible"
+      className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4"
+    >
       {[1, 2, 3, 4].map((item) => (
-        <div
+        <motion.div
           key={item}
+          variants={reduceMotion ? {} : cardVariants}
           className="min-h-[232px] animate-pulse rounded-[12px] border border-[#E1E8F3] bg-[#F8FAFC] p-[24px]"
         >
           <div className="h-[36px] w-[36px] rounded-[11px] bg-[#EEF2FF]" />
@@ -164,15 +267,24 @@ function ServiceSkeleton() {
           </div>
 
           <div className="mt-[19px] h-[17px] w-[62px] rounded-[5px] bg-[#E2E8F0]" />
-        </div>
+        </motion.div>
       ))}
-    </div>
+    </motion.div>
   );
 }
 
 export default function ServicesSection() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const sectionRef = useRef(null);
+
+  const isInView = useInView(sectionRef, {
+    once: true,
+    amount: 0.12,
+  });
+
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -202,15 +314,33 @@ export default function ServicesSection() {
     fetchData();
   }, []);
 
+  const animationState = shouldReduceMotion
+    ? "visible"
+    : isInView
+      ? "visible"
+      : "hidden";
+
   return (
-    <section
+    <motion.section
+      ref={sectionRef}
       id="services"
       aria-label="Services and capabilities"
+      initial={shouldReduceMotion ? false : "hidden"}
+      animate={animationState}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: 0.12,
+          },
+        },
+      }}
       className="relative overflow-hidden bg-white py-[85px] sm:py-[90px] lg:py-[100px]"
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-0">
+        {/* Section Heading */}
         <div className="grid grid-cols-1 items-start gap-7 md:grid-cols-[1.55fr_1fr] md:gap-[55px]">
-          <div>
+          <motion.div variants={shouldReduceMotion ? {} : fadeLeftVariants}>
             <div className="group flex items-center gap-[10px]">
               <span className="h-[2px] w-[28px] origin-left bg-[#496CBF] transition-all duration-300 group-hover:w-[40px]" />
 
@@ -227,32 +357,47 @@ export default function ServicesSection() {
                 forward.
               </span>
             </h2>
-          </div>
+          </motion.div>
 
-          <div className="pt-0 md:pt-[2px] lg:pt-[1px]">
+          <motion.div
+            variants={shouldReduceMotion ? {} : fadeRightVariants}
+            className="pt-0 md:pt-[2px] lg:pt-[1px]"
+          >
             <p className="max-w-[455px] font-body text-[15px] font-normal leading-[27px] text-[#667A9A] transition-colors duration-300 hover:text-[#526783] sm:text-[16px]">
               I provide developer-focused services with modern tech stacks,
               scalable architecture, and professional implementations. Clean,
               efficient, and production-ready solutions.
             </p>
-          </div>
+          </motion.div>
         </div>
 
+        {/* Services Grid */}
         <div className="mt-[48px] sm:mt-[50px]">
           {loading ? (
-            <ServiceSkeleton />
+            <ServiceSkeleton reduceMotion={shouldReduceMotion} />
           ) : services.length > 0 ? (
-            <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
+            <motion.div
+              variants={shouldReduceMotion ? {} : staggerContainerVariants}
+              initial={shouldReduceMotion ? false : "hidden"}
+              animate={animationState}
+              className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4"
+            >
               {services.slice(0, 4).map((service, index) => (
                 <ServiceCard
                   key={service._id || service.id || service.title || index}
                   service={service}
                   index={index}
+                  reduceMotion={shouldReduceMotion}
                 />
               ))}
-            </div>
+            </motion.div>
           ) : (
-            <div className="group flex min-h-[220px] flex-col items-center justify-center rounded-[12px] border border-[#E1E8F3] bg-[#F8FAFC] px-6 py-12 text-center transition-all duration-300 hover:border-[#C7D2FE] hover:bg-[#F8FAFF] hover:shadow-[0_12px_30px_rgba(24,34,56,0.05)]">
+            <motion.div
+              initial={shouldReduceMotion ? false : "hidden"}
+              animate={animationState}
+              variants={shouldReduceMotion ? {} : cardVariants}
+              className="group flex min-h-[220px] flex-col items-center justify-center rounded-[12px] border border-[#E1E8F3] bg-[#F8FAFC] px-6 py-12 text-center transition-all duration-300 hover:border-[#C7D2FE] hover:bg-[#F8FAFF] hover:shadow-[0_12px_30px_rgba(24,34,56,0.05)]"
+            >
               <Code2
                 size={25}
                 className="text-[#496CBF] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
@@ -265,11 +410,17 @@ export default function ServicesSection() {
               <p className="mt-1 font-body text-[13px] leading-[20px] text-[#667A9A]">
                 Services will appear here once they have been added.
               </p>
-            </div>
+            </motion.div>
           )}
         </div>
 
-        <div className="mt-[58px] flex justify-center sm:mt-[64px]">
+        {/* Footer Button */}
+        <motion.div
+          variants={shouldReduceMotion ? {} : footerVariants}
+          initial={shouldReduceMotion ? false : "hidden"}
+          animate={animationState}
+          className="mt-[58px] flex justify-center sm:mt-[64px]"
+        >
           <Link
             href="/services"
             className="group inline-flex min-h-[48px] items-center justify-center gap-[12px] rounded-[8px] border border-[#E1E8F3] bg-white px-[28px] py-[11px] font-body text-[14px] font-medium text-[#182238] transition-all duration-300 ease-out hover:-translate-y-[2px] hover:border-[#C7D2FE] hover:bg-[#F8FAFF] hover:shadow-[0_9px_22px_rgba(24,34,56,0.07)] active:translate-y-0"
@@ -281,8 +432,8 @@ export default function ServicesSection() {
               className="text-[#496CBF] transition-transform duration-300 group-hover:translate-x-[4px]"
             />
           </Link>
-        </div>
+        </motion.div>
       </div>
-    </section>
+    </motion.section>
   );
 }

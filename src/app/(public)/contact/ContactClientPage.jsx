@@ -11,6 +11,7 @@ import {
   Send,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { motion, useReducedMotion } from "motion/react";
 
 const ContactClientPage = () => {
   const {
@@ -19,6 +20,29 @@ const ContactClientPage = () => {
     reset,
     formState: { isSubmitting },
   } = useForm();
+
+  const reduceMotion = Boolean(useReducedMotion());
+
+  const sectionAnimation = {
+    initial: reduceMotion ? false : { opacity: 0, y: 32 },
+    whileInView: reduceMotion ? undefined : { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.12 },
+    transition: {
+      duration: 1,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  };
+
+  const cardAnimation = (delay = 0) => ({
+    initial: reduceMotion ? false : { opacity: 0, y: 28 },
+    whileInView: reduceMotion ? undefined : { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.12 },
+    transition: {
+      duration: 1,
+      delay: reduceMotion ? 0 : delay,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  });
 
   const onSubmit = (data) => {
     const phoneNumber = "917814565015";
@@ -40,7 +64,11 @@ Message: ${data.message}
 
   return (
     <main className="w-full overflow-hidden bg-white">
-      <section className="bg-white px-5 pb-14 pt-16 text-center sm:px-8 sm:pb-16 sm:pt-20 lg:px-10 lg:pb-20 lg:pt-24">
+      {/* Hero Section */}
+      <motion.section
+        {...sectionAnimation}
+        className="bg-white px-5 pb-14 pt-16 text-center sm:px-8 sm:pb-16 sm:pt-20 lg:px-10 lg:pb-20 lg:pt-24"
+      >
         <div className="group/hero mx-auto w-full max-w-[720px]">
           <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-[#c7d5ff] bg-[#eef2ff] px-4 py-2 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#aebff0] hover:bg-[#e8edff] hover:shadow-[0_5px_14px_rgba(73,108,191,0.09)]">
             <span className="h-[7px] w-[7px] rounded-full bg-[#496cbf] transition-transform duration-300 group-hover/hero:scale-125" />
@@ -65,11 +93,14 @@ Message: ${data.message}
             out the form below or reach out via social links.
           </p>
         </div>
-      </section>
+      </motion.section>
 
+      {/* Contact Form and Details Section */}
       <section className="border-y border-[#e5ebf4] bg-[#f7f9fc] px-5 py-10 sm:px-8 sm:py-12 lg:px-10 lg:py-14">
         <div className="mx-auto grid w-full max-w-[1120px] grid-cols-1 items-stretch gap-5 md:grid-cols-2">
-          <form
+          {/* Contact Form */}
+          <motion.form
+            {...cardAnimation(0)}
             onSubmit={handleSubmit(onSubmit)}
             className="group/form relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#e1e8f3] bg-white p-6 shadow-[0_4px_18px_rgba(24,34,56,0.045)] transition-all duration-300 ease-out hover:-translate-y-[3px] hover:border-[#c7d5ff] hover:shadow-[0_12px_30px_rgba(24,34,56,0.08)] sm:p-7"
           >
@@ -164,9 +195,13 @@ Message: ${data.message}
                 {isSubmitting ? "Sending..." : "Send Message"}
               </button>
             </div>
-          </form>
+          </motion.form>
 
-          <div className="group/details relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#e1e8f3] bg-white p-6 shadow-[0_4px_18px_rgba(24,34,56,0.045)] transition-all duration-300 ease-out hover:-translate-y-[3px] hover:border-[#c7d5ff] hover:shadow-[0_12px_30px_rgba(24,34,56,0.08)] sm:p-7">
+          {/* Contact Details */}
+          <motion.div
+            {...cardAnimation(0.15)}
+            className="group/details relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#e1e8f3] bg-white p-6 shadow-[0_4px_18px_rgba(24,34,56,0.045)] transition-all duration-300 ease-out hover:-translate-y-[3px] hover:border-[#c7d5ff] hover:shadow-[0_12px_30px_rgba(24,34,56,0.08)] sm:p-7"
+          >
             <div className="absolute left-0 top-0 h-[3px] w-0 rounded-r-full bg-[#496cbf] transition-all duration-500 group-hover/details:w-full" />
 
             <div>
@@ -275,11 +310,15 @@ Message: ${data.message}
                 LinkedIn
               </Link>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      <section className="bg-white px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
+      {/* Collaboration CTA Section */}
+      <motion.section
+        {...sectionAnimation}
+        className="bg-white px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20"
+      >
         <div className="group/cta relative mx-auto flex w-full max-w-[760px] flex-col items-center overflow-hidden rounded-[13px] border border-[#C7D2FE] bg-[#F8FAFF] px-6 py-10 text-center shadow-[0_4px_18px_rgba(24,34,56,0.025)] transition-all duration-300 ease-out hover:-translate-y-[3px] hover:border-[#aebff0] hover:shadow-[0_14px_32px_rgba(73,108,191,0.09)] sm:px-10 sm:py-12 lg:min-h-[362px] lg:justify-center lg:px-14 lg:py-14">
           <div className="absolute left-0 top-0 h-[3px] w-0 rounded-r-full bg-[#496cbf] transition-all duration-500 group-hover/cta:w-full" />
 
@@ -317,7 +356,7 @@ Message: ${data.message}
             />
           </Link>
         </div>
-      </section>
+      </motion.section>
     </main>
   );
 };

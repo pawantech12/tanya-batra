@@ -1,7 +1,7 @@
 "use client";
 
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Code2,
@@ -17,6 +17,8 @@ import {
   Layers,
   FileCode2,
 } from "lucide-react";
+
+import { motion, useInView, useReducedMotion } from "motion/react";
 
 const skillMetadata = {
   laravel: {
@@ -139,6 +141,95 @@ const categoryOrder = [
   "Additional Skills",
 ];
 
+// Animation variants
+
+const fadeLeftVariants = {
+  hidden: {
+    opacity: 0,
+    x: -35,
+  },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: 0.8,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+const fadeRightVariants = {
+  hidden: {
+    opacity: 0,
+    x: 35,
+  },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: 0.8,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+const fadeUpVariants = {
+  hidden: {
+    opacity: 0,
+    y: 28,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.7,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+const skillCardVariants = {
+  hidden: {
+    opacity: 0,
+    y: 25,
+    scale: 0.97,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.6,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+const categoryVariants = {
+  hidden: {
+    opacity: 0,
+    y: 20,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.65,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+const staggerContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.09,
+      delayChildren: 0.05,
+    },
+  },
+};
+
 function getSkillMetadata(skill) {
   const normalizedName = (skill?.name || "").trim().toLowerCase();
 
@@ -157,12 +248,33 @@ function getSkillMetadata(skill) {
   };
 }
 
-function SkillCard({ skill }) {
+function SkillCard({ skill, reduceMotion }) {
   const metadata = getSkillMetadata(skill);
   const Icon = metadata.icon;
 
   return (
-    <div className="group relative flex min-h-[72px] min-w-0 items-center gap-[14px] overflow-hidden rounded-[12px] border border-[#DFE6F1] bg-white px-[15px] py-[12px] transition-all duration-300 ease-out hover:-translate-y-[3px] hover:border-[#496CBF]/50 hover:shadow-[0_12px_28px_rgba(73,108,191,0.10)] active:translate-y-0 motion-reduce:transform-none">
+    <motion.div
+      variants={reduceMotion ? {} : skillCardVariants}
+      whileHover={
+        reduceMotion
+          ? undefined
+          : {
+              y: -4,
+              transition: {
+                duration: 0.25,
+                ease: "easeOut",
+              },
+            }
+      }
+      whileTap={
+        reduceMotion
+          ? undefined
+          : {
+              scale: 0.985,
+            }
+      }
+      className="group relative flex min-h-[72px] min-w-0 items-center gap-[14px] overflow-hidden rounded-[12px] border border-[#DFE6F1] bg-white px-[15px] py-[12px] transition-all duration-300 ease-out hover:-translate-y-[3px] hover:border-[#496CBF]/50 hover:shadow-[0_12px_28px_rgba(73,108,191,0.10)] active:translate-y-0 motion-reduce:transform-none"
+    >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#496CBF] transition-transform duration-300 ease-out group-hover:scale-x-100" />
 
       <div
@@ -190,15 +302,19 @@ function SkillCard({ skill }) {
           {metadata.description}
         </p>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
-function CategoryHeading({ title, className = "" }) {
+function CategoryHeading({ title, className = "", reduceMotion }) {
   return (
-    <div className={`group flex min-w-0 items-center gap-3 ${className}`}>
+    <motion.div
+      variants={reduceMotion ? {} : categoryVariants}
+      className={`group flex min-w-0 items-center gap-3 ${className}`}
+    >
       <div className="relative h-[18px] w-[3px] shrink-0 overflow-hidden rounded-full bg-[#DFE6F1]">
         <div className="absolute inset-0 origin-bottom scale-y-0 rounded-full bg-[#496CBF] transition-transform duration-300 group-hover:scale-y-100" />
+
         <div className="absolute inset-0 rounded-full bg-[#496CBF] transition-opacity duration-300 group-hover:opacity-0" />
       </div>
 
@@ -207,13 +323,16 @@ function CategoryHeading({ title, className = "" }) {
       </h3>
 
       <div className="h-px min-w-0 flex-1 origin-left bg-[#DFE6F1] transition-colors duration-300 group-hover:bg-[#C7D2FE]" />
-    </div>
+    </motion.div>
   );
 }
 
-function SkillLoader() {
+function SkillLoader({ reduceMotion }) {
   return (
-    <div className="mt-[63px] rounded-[12px] border border-[#DFE6F1] bg-white px-[30px] py-[30px]">
+    <motion.div
+      variants={reduceMotion ? {} : fadeUpVariants}
+      className="mt-[63px] rounded-[12px] border border-[#DFE6F1] bg-white px-[30px] py-[30px]"
+    >
       <div className="flex items-center gap-[10px]">
         <div className="h-[16px] w-[3px] rounded-full bg-[#DFE6F1]" />
 
@@ -222,17 +341,19 @@ function SkillLoader() {
 
       <div className="mt-[16px] grid grid-cols-1 gap-[14px] sm:grid-cols-2 lg:grid-cols-4">
         {[1, 2, 3, 4].map((item) => (
-          <div
+          <motion.div
             key={item}
+            variants={reduceMotion ? {} : skillCardVariants}
             className="flex h-[68px] items-center gap-3 rounded-[12px] border border-[#DFE6F1] bg-[#F8FAFC] px-[19px]"
           >
             <div className="h-[36px] w-[36px] shrink-0 animate-pulse rounded-[11px] bg-[#EEF2FF]" />
 
             <div className="space-y-[7px]">
               <div className="h-[11px] w-[85px] animate-pulse rounded bg-[#E2E8F0]" />
+
               <div className="h-[9px] w-[55px] animate-pulse rounded bg-[#F1F5F9]" />
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
 
@@ -240,13 +361,22 @@ function SkillLoader() {
         <RefreshCw size={13} className="animate-spin" />
         Fetching skills from /api/skills...
       </div>
-    </div>
+    </motion.div>
   );
 }
 
 export default function TechStackSection() {
   const [skills, setSkills] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const sectionRef = useRef(null);
+
+  const isInView = useInView(sectionRef, {
+    once: true,
+    amount: 0.08,
+  });
+
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -303,15 +433,33 @@ export default function TechStackSection() {
     (group) => group.title === "Additional Skills",
   );
 
+  const animationState = shouldReduceMotion
+    ? "visible"
+    : isInView
+      ? "visible"
+      : "hidden";
+
   return (
-    <section
+    <motion.section
+      ref={sectionRef}
       id="tech-stack"
       aria-label="Technical expertise and technology stack"
+      initial={shouldReduceMotion ? false : "hidden"}
+      animate={animationState}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: 0.12,
+          },
+        },
+      }}
       className="relative overflow-hidden bg-white py-[90px] max-sm:py-[60px]"
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-0">
+        {/* Section Heading */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.55fr_1fr] lg:gap-[55px]">
-          <div>
+          <motion.div variants={shouldReduceMotion ? {} : fadeLeftVariants}>
             <div className="group flex items-center gap-[10px]">
               <span className="h-[2px] w-[28px] origin-left bg-[#496CBF] transition-all duration-300 group-hover:w-[40px]" />
 
@@ -326,93 +474,162 @@ export default function TechStackSection() {
                 work.
               </span>
             </h2>
-          </div>
+          </motion.div>
 
-          <div className="pt-0 lg:pt-[1px]">
+          <motion.div
+            variants={shouldReduceMotion ? {} : fadeRightVariants}
+            className="pt-0 lg:pt-[1px]"
+          >
             <p className="max-w-[455px] font-body text-[15px] font-normal leading-[27px] text-[#667A9A] transition-colors duration-300 hover:text-[#526783]">
               A modern development stack focused on performance, scalability,
               and clean architecture. Production-ready tools and technologies.
             </p>
-          </div>
+          </motion.div>
         </div>
 
+        {/* Skills Content */}
         {loading ? (
-          <SkillLoader />
+          <SkillLoader reduceMotion={shouldReduceMotion} />
         ) : skills.length > 0 ? (
-          <div className="mt-[63px] space-y-[45px]">
+          <motion.div
+            variants={shouldReduceMotion ? {} : staggerContainerVariants}
+            initial={shouldReduceMotion ? false : "hidden"}
+            animate={animationState}
+            className="mt-[63px] space-y-[45px]"
+          >
+            {/* Backend Development */}
             {backendSkills.skills.length > 0 && (
-              <div>
-                <CategoryHeading title="Backend Development" />
+              <motion.div variants={shouldReduceMotion ? {} : categoryVariants}>
+                <CategoryHeading
+                  title="Backend Development"
+                  reduceMotion={shouldReduceMotion}
+                />
 
-                <div className="mt-[20px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4">
+                <motion.div
+                  variants={shouldReduceMotion ? {} : staggerContainerVariants}
+                  className="mt-[20px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4"
+                >
                   {backendSkills.skills.map((skill) => (
-                    <SkillCard key={skill._id || skill.name} skill={skill} />
+                    <SkillCard
+                      key={skill._id || skill.name}
+                      skill={skill}
+                      reduceMotion={shouldReduceMotion}
+                    />
                   ))}
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
             )}
 
+            {/* Frontend Development */}
             {frontendSkills.skills.length > 0 && (
-              <div>
-                <CategoryHeading title="Frontend Development" />
+              <motion.div variants={shouldReduceMotion ? {} : categoryVariants}>
+                <CategoryHeading
+                  title="Frontend Development"
+                  reduceMotion={shouldReduceMotion}
+                />
 
-                <div className="mt-[20px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4">
+                <motion.div
+                  variants={shouldReduceMotion ? {} : staggerContainerVariants}
+                  className="mt-[20px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4"
+                >
                   {frontendSkills.skills.map((skill) => (
-                    <SkillCard key={skill._id || skill.name} skill={skill} />
+                    <SkillCard
+                      key={skill._id || skill.name}
+                      skill={skill}
+                      reduceMotion={shouldReduceMotion}
+                    />
                   ))}
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
             )}
 
+            {/* Databases and Tools */}
             {(databaseSkills.skills.length > 0 ||
               toolSkills.skills.length > 0) && (
-              <div className="grid grid-cols-1 gap-x-[48px] gap-y-[40px] lg:grid-cols-2">
+              <motion.div
+                variants={shouldReduceMotion ? {} : categoryVariants}
+                className="grid grid-cols-1 gap-x-[48px] gap-y-[40px] lg:grid-cols-2"
+              >
                 {databaseSkills.skills.length > 0 && (
                   <div className="min-w-0">
-                    <CategoryHeading title="Databases" />
+                    <CategoryHeading
+                      title="Databases"
+                      reduceMotion={shouldReduceMotion}
+                    />
 
-                    <div className="mt-[20px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:grid-cols-3">
+                    <motion.div
+                      variants={
+                        shouldReduceMotion ? {} : staggerContainerVariants
+                      }
+                      className="mt-[20px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:grid-cols-3"
+                    >
                       {databaseSkills.skills.map((skill) => (
                         <SkillCard
                           key={skill._id || skill.name}
                           skill={skill}
+                          reduceMotion={shouldReduceMotion}
                         />
                       ))}
-                    </div>
+                    </motion.div>
                   </div>
                 )}
 
                 {toolSkills.skills.length > 0 && (
                   <div className="min-w-0">
-                    <CategoryHeading title="Tools & Infrastructure" />
+                    <CategoryHeading
+                      title="Tools & Infrastructure"
+                      reduceMotion={shouldReduceMotion}
+                    />
 
-                    <div className="mt-[20px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:grid-cols-3">
+                    <motion.div
+                      variants={
+                        shouldReduceMotion ? {} : staggerContainerVariants
+                      }
+                      className="mt-[20px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:grid-cols-3"
+                    >
                       {toolSkills.skills.map((skill) => (
                         <SkillCard
                           key={skill._id || skill.name}
                           skill={skill}
+                          reduceMotion={shouldReduceMotion}
                         />
                       ))}
-                    </div>
+                    </motion.div>
                   </div>
                 )}
-              </div>
+              </motion.div>
             )}
 
+            {/* Additional Skills */}
             {additionalSkills.skills.length > 0 && (
-              <div>
-                <CategoryHeading title="Additional Skills" />
+              <motion.div variants={shouldReduceMotion ? {} : categoryVariants}>
+                <CategoryHeading
+                  title="Additional Skills"
+                  reduceMotion={shouldReduceMotion}
+                />
 
-                <div className="mt-[20px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4">
+                <motion.div
+                  variants={shouldReduceMotion ? {} : staggerContainerVariants}
+                  className="mt-[20px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-4"
+                >
                   {additionalSkills.skills.map((skill) => (
-                    <SkillCard key={skill._id || skill.name} skill={skill} />
+                    <SkillCard
+                      key={skill._id || skill.name}
+                      skill={skill}
+                      reduceMotion={shouldReduceMotion}
+                    />
                   ))}
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
             )}
-          </div>
+          </motion.div>
         ) : (
-          <div className="group mt-[63px] rounded-[12px] border border-[#DFE6F1] bg-[#F8FAFC] px-6 py-12 text-center transition-all duration-300 hover:border-[#C7D2FE] hover:bg-[#F8FAFF] hover:shadow-[0_12px_30px_rgba(24,34,56,0.05)]">
+          <motion.div
+            variants={shouldReduceMotion ? {} : fadeUpVariants}
+            initial={shouldReduceMotion ? false : "hidden"}
+            animate={animationState}
+            className="group mt-[63px] rounded-[12px] border border-[#DFE6F1] bg-[#F8FAFC] px-6 py-12 text-center transition-all duration-300 hover:border-[#C7D2FE] hover:bg-[#F8FAFF] hover:shadow-[0_12px_30px_rgba(24,34,56,0.05)]"
+          >
             <Code2
               size={25}
               className="mx-auto text-[#496CBF] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
@@ -425,9 +642,9 @@ export default function TechStackSection() {
             <p className="mt-1 font-body text-[13px] text-[#667A9A]">
               Technical skills will appear here once added.
             </p>
-          </div>
+          </motion.div>
         )}
       </div>
-    </section>
+    </motion.section>
   );
 }

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import axios from "axios";
+import { motion, useReducedMotion } from "motion/react";
 
 import {
   ArrowUpRight,
@@ -17,13 +18,74 @@ import {
   Database,
   Server,
   CheckCircle2,
+  Clock3,
+  BriefcaseBusiness,
+  BookOpen,
+  LoaderCircle,
 } from "lucide-react";
-import { Clock3 } from "lucide-react";
-import { BriefcaseBusiness } from "lucide-react";
-import { BookOpen } from "lucide-react";
-import { LoaderCircle } from "lucide-react";
 
 const ACCENT = "#496cbf";
+
+const sectionVariants = {
+  hidden: {
+    opacity: 0,
+    y: 35,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.75,
+      ease: [0.22, 1, 0.36, 1],
+      staggerChildren: 0.12,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: {
+    opacity: 0,
+    y: 24,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.65,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+const leftVariants = {
+  hidden: {
+    opacity: 0,
+    x: -35,
+  },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: 0.75,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+const rightVariants = {
+  hidden: {
+    opacity: 0,
+    x: 35,
+  },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: 0.75,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
 
 const highlights = [
   {
@@ -153,6 +215,15 @@ const AboutClientPage = () => {
   const [experiences, setExperiences] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const shouldReduceMotion = Boolean(useReducedMotion());
+
+  const revealInitial = shouldReduceMotion ? false : "hidden";
+  const revealViewport = shouldReduceMotion
+    ? undefined
+    : { once: true, amount: 0.12 };
+
+  const revealTransition = shouldReduceMotion ? { duration: 0 } : undefined;
+
   useEffect(() => {
     let isMounted = true;
 
@@ -197,8 +268,18 @@ const AboutClientPage = () => {
             SECTION 01 — ABOUT HERO
         ====================================================== */}
 
-      <section className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,1.35fr)_minmax(360px,0.9fr)] lg:gap-20 lg:px-0 lg:py-24">
-        <div className="order-1 w-full max-w-[660px]">
+      <motion.section
+        initial={revealInitial}
+        whileInView="visible"
+        viewport={revealViewport}
+        variants={sectionVariants}
+        transition={revealTransition}
+        className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,1.35fr)_minmax(360px,0.9fr)] lg:gap-20 lg:px-0 lg:py-24"
+      >
+        <motion.div
+          variants={shouldReduceMotion ? undefined : leftVariants}
+          className="order-1 w-full max-w-[660px]"
+        >
           <div className="group/badge mb-10 inline-flex items-center gap-3 rounded-full border border-[#c7d5ff] bg-[#eef2ff] px-4 py-2 transition-all duration-300 hover:-translate-y-[2px] hover:border-[#496cbf]/60 hover:bg-[#e5ebff] hover:shadow-[0_6px_18px_rgba(73,108,191,0.10)] dark:border-[#496cbf]/40 dark:bg-[#496cbf]/10 dark:hover:bg-[#496cbf]/20">
             <span className="relative flex h-[7px] w-[7px] items-center justify-center">
               <span className="absolute h-full w-full rounded-full bg-[#496cbf] opacity-40 transition-transform duration-300 group-hover/badge:scale-[2]" />
@@ -243,10 +324,17 @@ const AboutClientPage = () => {
               production.
             </p>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="order-2 mx-auto w-full max-w-[440px] lg:ml-auto lg:mr-0">
-          <div className="group/image rounded-[24px] bg-[#eef2ff] p-3 transition-all duration-500 ease-out hover:-translate-y-[4px] hover:bg-[#e5ebff] hover:shadow-[0_20px_45px_rgba(73,108,191,0.15)] dark:bg-[#496cbf]/15 dark:hover:bg-[#496cbf]/25">
+        <motion.div
+          variants={shouldReduceMotion ? undefined : rightVariants}
+          className="order-2 mx-auto w-full max-w-[440px] lg:ml-auto lg:mr-0"
+        >
+          <motion.div
+            whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="group/image rounded-[24px] bg-[#eef2ff] p-3 transition-all duration-500 ease-out hover:bg-[#e5ebff] hover:shadow-[0_20px_45px_rgba(73,108,191,0.15)] dark:bg-[#496cbf]/15 dark:hover:bg-[#496cbf]/25"
+          >
             <div className="relative aspect-[4/5.35] overflow-hidden rounded-[16px] bg-[#c2ccdf]">
               <Image
                 src="/about.jpeg"
@@ -256,9 +344,10 @@ const AboutClientPage = () => {
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 70vw, 440px"
                 className="object-cover object-center transition-transform duration-700 ease-out group-hover/image:scale-[1.04]"
               />
+
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#182238]/10 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover/image:opacity-100" />
             </div>
-          </div>
+          </motion.div>
 
           <div className="mt-3 flex items-center justify-center gap-2">
             <span className="relative flex h-[7px] w-[7px] shrink-0 items-center justify-center">
@@ -270,16 +359,26 @@ const AboutClientPage = () => {
               Open to Full-Time &amp; Remote Roles
             </span>
           </div>
-        </div>
-      </section>
+        </motion.div>
+      </motion.section>
 
       {/* =====================================================
             SECTION 02 — EXPERIENCE HIGHLIGHTS
         ====================================================== */}
 
-      <section className="mx-auto bg-[#f7f9fc] px-5 py-16 transition-colors duration-300 dark:bg-[#0b1120] sm:px-8 sm:py-20 lg:px-0 lg:py-24">
+      <motion.section
+        initial={revealInitial}
+        whileInView="visible"
+        viewport={revealViewport}
+        variants={sectionVariants}
+        transition={revealTransition}
+        className="mx-auto bg-[#f7f9fc] px-5 py-16 transition-colors duration-300 dark:bg-[#0b1120] sm:px-8 sm:py-20 lg:px-0 lg:py-24"
+      >
         <div className="mx-auto w-full max-w-[1280px]">
-          <div className="group/heading mb-14">
+          <motion.div
+            variants={shouldReduceMotion ? undefined : itemVariants}
+            className="group/heading mb-14"
+          >
             <div className="mb-6 flex items-center gap-3">
               <span className="h-[2px] w-7 origin-left bg-[#496cbf] transition-all duration-300 group-hover/heading:w-12" />
 
@@ -303,16 +402,35 @@ const AboutClientPage = () => {
               with scalable architectures, clean code practices, and reliable
               backend systems.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          <motion.div
+            initial={shouldReduceMotion ? false : "hidden"}
+            whileInView="visible"
+            viewport={revealViewport}
+            variants={{
+              hidden: {},
+              visible: {
+                transition: {
+                  staggerChildren: 0.14,
+                },
+              },
+            }}
+            className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+          >
             {highlights.map((item, index) => {
               const Icon = item.icon;
 
               return (
-                <article
+                <motion.article
                   key={item.title}
-                  className="group/card relative min-h-[262px] overflow-hidden rounded-[20px] border border-[#e0e7f1] bg-white p-7 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#496cbf]/40 hover:shadow-[0_16px_40px_rgba(73,108,191,0.10)] dark:border-neutral-800 dark:bg-neutral-900/70 dark:hover:border-[#496cbf]/50 dark:hover:shadow-[0_16px_40px_rgba(0,0,0,0.25)] sm:p-8"
+                  variants={shouldReduceMotion ? undefined : itemVariants}
+                  whileHover={
+                    shouldReduceMotion ? undefined : { y: -6, scale: 1.01 }
+                  }
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="group/card relative min-h-[262px] overflow-hidden rounded-[20px] border border-[#e0e7f1] bg-white p-7 transition-all duration-300 ease-out hover:border-[#496cbf]/40 hover:shadow-[0_16px_40px_rgba(73,108,191,0.10)] dark:border-neutral-800 dark:bg-neutral-900/70 dark:hover:border-[#496cbf]/50 dark:hover:shadow-[0_16px_40px_rgba(0,0,0,0.25)] sm:p-8"
                 >
                   <div className="absolute left-0 top-0 h-[3px] w-0 bg-[#496cbf] transition-all duration-500 ease-out group-hover/card:w-full" />
 
@@ -339,20 +457,30 @@ const AboutClientPage = () => {
                   <p className="font-['Inter'] text-[13px] font-normal leading-[1.35] text-[#647795] transition-colors duration-300 group-hover/card:text-[#526783] dark:text-neutral-400 dark:group-hover/card:text-neutral-300 sm:text-[13.5px]">
                     {item.description}
                   </p>
-                </article>
+                </motion.article>
               );
             })}
-          </div>
+          </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* =====================================================
             SECTION 03 — EDUCATION & EXPERIENCE
         ====================================================== */}
 
-      <section className="border-y border-[#e8edf5] bg-white py-16 transition-colors duration-300 dark:border-neutral-800 dark:bg-[#0b1120] sm:py-20 lg:py-24">
+      <motion.section
+        initial={revealInitial}
+        whileInView="visible"
+        viewport={revealViewport}
+        variants={sectionVariants}
+        transition={revealTransition}
+        className="border-y border-[#e8edf5] bg-white py-16 transition-colors duration-300 dark:border-neutral-800 dark:bg-[#0b1120] sm:py-20 lg:py-24"
+      >
         <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-0">
-          <div className="group/heading mb-12 sm:mb-14">
+          <motion.div
+            variants={shouldReduceMotion ? undefined : itemVariants}
+            className="group/heading mb-12 sm:mb-14"
+          >
             <div className="mb-6 flex items-center gap-3">
               <span className="h-[2px] w-7 origin-left bg-[#496cbf] transition-all duration-300 group-hover/heading:w-12" />
 
@@ -376,10 +504,15 @@ const AboutClientPage = () => {
               foundation and career journey that shapes my engineering practice
               today.
             </p>
-          </div>
+          </motion.div>
 
           {loading ? (
-            <div className="py-5">
+            <motion.div
+              initial={shouldReduceMotion ? false : "hidden"}
+              animate="visible"
+              variants={sectionVariants}
+              className="py-5"
+            >
               <div className="mb-10 flex flex-col items-center text-center">
                 <div className="inline-flex items-center gap-2 rounded-lg border border-[#e5ebf5] bg-white px-4 py-2 transition-all duration-300 hover:border-[#496cbf]/40 hover:shadow-[0_5px_16px_rgba(73,108,191,0.08)] dark:border-neutral-800 dark:bg-neutral-900">
                   <LoaderCircle
@@ -452,10 +585,25 @@ const AboutClientPage = () => {
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           ) : (
-            <div className="grid gap-12 lg:grid-cols-2 lg:gap-14">
-              <div className="lg:border-r lg:border-[#e8edf5] lg:pr-14 dark:lg:border-neutral-800">
+            <motion.div
+              initial={shouldReduceMotion ? false : "hidden"}
+              animate="visible"
+              variants={{
+                hidden: {},
+                visible: {
+                  transition: {
+                    staggerChildren: 0.16,
+                  },
+                },
+              }}
+              className="grid gap-12 lg:grid-cols-2 lg:gap-14"
+            >
+              <motion.div
+                variants={shouldReduceMotion ? undefined : leftVariants}
+                className="lg:border-r lg:border-[#e8edf5] lg:pr-14 dark:lg:border-neutral-800"
+              >
                 <div className="group/subheading mb-7">
                   <div className="mb-4 flex items-center gap-2">
                     <span className="flex h-[22px] w-[22px] items-center justify-center rounded-md bg-[#eef2ff] text-[#496cbf] transition-all duration-300 group-hover/subheading:scale-110 group-hover/subheading:bg-[#496cbf] group-hover/subheading:text-white dark:bg-[#496cbf]/15 dark:group-hover/subheading:bg-[#496cbf]">
@@ -484,11 +632,26 @@ const AboutClientPage = () => {
                 </div>
 
                 {educations.length > 0 ? (
-                  <div className="space-y-3">
+                  <motion.div
+                    initial={shouldReduceMotion ? false : "hidden"}
+                    animate="visible"
+                    variants={{
+                      hidden: {},
+                      visible: {
+                        transition: {
+                          staggerChildren: 0.12,
+                        },
+                      },
+                    }}
+                    className="space-y-3"
+                  >
                     {educations.map((item, index) => (
-                      <article
+                      <motion.article
                         key={item._id || index}
-                        className="group/education relative overflow-hidden rounded-xl border border-[#e5ebf4] bg-white p-5 transition-all duration-300 ease-out hover:-translate-y-[3px] hover:border-[#496cbf]/40 hover:shadow-[0_12px_30px_rgba(73,108,191,0.09)] dark:border-neutral-800 dark:bg-neutral-900/60 dark:hover:border-[#496cbf]/50 dark:hover:shadow-[0_12px_30px_rgba(0,0,0,0.2)] sm:p-6"
+                        variants={shouldReduceMotion ? undefined : itemVariants}
+                        whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+                        transition={{ duration: 0.3, ease: "easeOut" }}
+                        className="group/education relative overflow-hidden rounded-xl border border-[#e5ebf4] bg-white p-5 transition-all duration-300 ease-out hover:border-[#496cbf]/40 hover:shadow-[0_12px_30px_rgba(73,108,191,0.09)] dark:border-neutral-800 dark:bg-neutral-900/60 dark:hover:border-[#496cbf]/50 dark:hover:shadow-[0_12px_30px_rgba(0,0,0,0.2)] sm:p-6"
                       >
                         <div className="absolute left-0 top-0 h-[2px] w-0 bg-[#496cbf] transition-all duration-500 group-hover/education:w-full" />
 
@@ -512,11 +675,16 @@ const AboutClientPage = () => {
                         <p className="font-['Inter'] text-[13px] font-normal leading-[1.5] text-[#647795] transition-colors duration-300 group-hover/education:text-[#526783] dark:text-neutral-400 dark:group-hover/education:text-neutral-300 sm:text-[13.5px]">
                           {item.description}
                         </p>
-                      </article>
+                      </motion.article>
                     ))}
-                  </div>
+                  </motion.div>
                 ) : (
-                  <div className="group/empty flex min-h-[160px] flex-col items-center justify-center rounded-xl border border-[#e5ebf4] bg-[#f8fafd] px-5 py-8 text-center transition-all duration-300 hover:border-[#496cbf]/30 hover:bg-[#f2f5fc] hover:shadow-[0_8px_24px_rgba(73,108,191,0.06)] dark:border-neutral-800 dark:bg-neutral-900/50 dark:hover:bg-neutral-900">
+                  <motion.div
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="group/empty flex min-h-[160px] flex-col items-center justify-center rounded-xl border border-[#e5ebf4] bg-[#f8fafd] px-5 py-8 text-center transition-all duration-300 hover:border-[#496cbf]/30 hover:bg-[#f2f5fc] hover:shadow-[0_8px_24px_rgba(73,108,191,0.06)] dark:border-neutral-800 dark:bg-neutral-900/50 dark:hover:bg-neutral-900"
+                  >
                     <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#eef2ff] text-[#bdceff] transition-all duration-300 group-hover/empty:scale-110 group-hover/empty:text-[#496cbf] dark:bg-[#496cbf]/15">
                       <GraduationCap size={19} />
                     </span>
@@ -528,11 +696,13 @@ const AboutClientPage = () => {
                     <p className="mt-2 font-['JetBrains_Mono'] text-[9px] leading-relaxed text-[#9aabc3]">
                       Education data will appear once loaded
                     </p>
-                  </div>
+                  </motion.div>
                 )}
-              </div>
+              </motion.div>
 
-              <div>
+              <motion.div
+                variants={shouldReduceMotion ? undefined : rightVariants}
+              >
                 <div className="group/subheading mb-7">
                   <div className="mb-4 flex items-center gap-2">
                     <span className="flex h-[22px] w-[22px] items-center justify-center rounded-md bg-[#eef2ff] text-[#496cbf] transition-all duration-300 group-hover/subheading:scale-110 group-hover/subheading:bg-[#496cbf] group-hover/subheading:text-white dark:bg-[#496cbf]/15 dark:group-hover/subheading:bg-[#496cbf]">
@@ -561,15 +731,34 @@ const AboutClientPage = () => {
                 </div>
 
                 {experiences.length > 0 ? (
-                  <div className="relative space-y-3 pl-7 before:absolute before:bottom-8 before:left-[7px] before:top-2 before:w-px before:bg-[#dce5f5] dark:before:bg-neutral-700">
+                  <motion.div
+                    initial={shouldReduceMotion ? false : "hidden"}
+                    animate="visible"
+                    variants={{
+                      hidden: {},
+                      visible: {
+                        transition: {
+                          staggerChildren: 0.12,
+                        },
+                      },
+                    }}
+                    className="relative space-y-3 pl-7 before:absolute before:bottom-8 before:left-[7px] before:top-2 before:w-px before:bg-[#dce5f5] dark:before:bg-neutral-700"
+                  >
                     {experiences.map((item, index) => (
-                      <article
+                      <motion.article
                         key={item._id || index}
+                        variants={shouldReduceMotion ? undefined : itemVariants}
                         className="group/experience relative"
                       >
                         <span className="absolute -left-[27px] top-5 z-10 h-[13px] w-[13px] rounded-full border-[3px] border-white bg-[#496cbf] ring-2 ring-[#496cbf]/15 transition-all duration-300 group-hover/experience:scale-125 group-hover/experience:ring-4 group-hover/experience:ring-[#496cbf]/20 dark:border-[#0b1120]" />
 
-                        <div className="relative overflow-hidden rounded-xl border border-[#e5ebf4] bg-white p-5 transition-all duration-300 ease-out group-hover/experience:-translate-y-[3px] group-hover/experience:border-[#496cbf]/40 group-hover/experience:shadow-[0_12px_30px_rgba(73,108,191,0.09)] dark:border-neutral-800 dark:bg-neutral-900/60 dark:group-hover/experience:border-[#496cbf]/50 dark:group-hover/experience:shadow-[0_12px_30px_rgba(0,0,0,0.2)] sm:p-6">
+                        <motion.div
+                          whileHover={
+                            shouldReduceMotion ? undefined : { y: -4 }
+                          }
+                          transition={{ duration: 0.3, ease: "easeOut" }}
+                          className="relative overflow-hidden rounded-xl border border-[#e5ebf4] bg-white p-5 transition-all duration-300 ease-out group-hover/experience:border-[#496cbf]/40 group-hover/experience:shadow-[0_12px_30px_rgba(73,108,191,0.09)] dark:border-neutral-800 dark:bg-neutral-900/60 dark:group-hover/experience:border-[#496cbf]/50 dark:group-hover/experience:shadow-[0_12px_30px_rgba(0,0,0,0.2)] sm:p-6"
+                        >
                           <div className="absolute left-0 top-0 h-[2px] w-0 bg-[#496cbf] transition-all duration-500 group-hover/experience:w-full" />
 
                           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -592,12 +781,17 @@ const AboutClientPage = () => {
                           <p className="font-['Inter'] text-[13px] font-normal leading-[1.5] text-[#647795] transition-colors duration-300 group-hover/experience:text-[#526783] dark:text-neutral-400 dark:group-hover/experience:text-neutral-300 sm:text-[13.5px]">
                             {item.description}
                           </p>
-                        </div>
-                      </article>
+                        </motion.div>
+                      </motion.article>
                     ))}
-                  </div>
+                  </motion.div>
                 ) : (
-                  <div className="group/empty flex min-h-[160px] flex-col items-center justify-center rounded-xl border border-[#e5ebf4] bg-[#f8fafd] px-5 py-8 text-center transition-all duration-300 hover:border-[#496cbf]/30 hover:bg-[#f2f5fc] hover:shadow-[0_8px_24px_rgba(73,108,191,0.06)] dark:border-neutral-800 dark:bg-neutral-900/50 dark:hover:bg-neutral-900">
+                  <motion.div
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="group/empty flex min-h-[160px] flex-col items-center justify-center rounded-xl border border-[#e5ebf4] bg-[#f8fafd] px-5 py-8 text-center transition-all duration-300 hover:border-[#496cbf]/30 hover:bg-[#f2f5fc] hover:shadow-[0_8px_24px_rgba(73,108,191,0.06)] dark:border-neutral-800 dark:bg-neutral-900/50 dark:hover:bg-neutral-900"
+                  >
                     <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#eef2ff] text-[#bdceff] transition-all duration-300 group-hover/empty:scale-110 group-hover/empty:text-[#496cbf] dark:bg-[#496cbf]/15">
                       <Clock3 size={18} />
                     </span>
@@ -609,21 +803,31 @@ const AboutClientPage = () => {
                     <p className="mt-2 font-['JetBrains_Mono'] text-[9px] leading-relaxed text-[#9aabc3]">
                       Experience data will appear once loaded
                     </p>
-                  </div>
+                  </motion.div>
                 )}
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           )}
         </div>
-      </section>
+      </motion.section>
 
       {/* =====================================================
             SECTION 04 — TECHNICAL EXPERTISE
         ====================================================== */}
 
-      <section className="bg-[#f7f9fc] py-16 transition-colors duration-300 dark:bg-[#0b1120] sm:py-20 lg:py-24">
+      <motion.section
+        initial={revealInitial}
+        whileInView="visible"
+        viewport={revealViewport}
+        variants={sectionVariants}
+        transition={revealTransition}
+        className="bg-[#f7f9fc] py-16 transition-colors duration-300 dark:bg-[#0b1120] sm:py-20 lg:py-24"
+      >
         <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-0">
-          <div className="group/section mb-14">
+          <motion.div
+            variants={shouldReduceMotion ? undefined : itemVariants}
+            className="group/section mb-14"
+          >
             <div className="mb-6 flex items-center gap-3">
               <span className="h-[2px] w-7 bg-[#496cbf] transition-all duration-300 group-hover/section:w-11" />
 
@@ -648,11 +852,25 @@ const AboutClientPage = () => {
               systems, and live deployment optimization. Each discipline is
               applied directly in real-world production environments.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.15fr_0.98fr] lg:gap-[60px]">
             {/* LEFT: EXPERTISE CARDS */}
-            <div className="relative isolate min-w-0">
+
+            <motion.div
+              initial={shouldReduceMotion ? false : "hidden"}
+              whileInView="visible"
+              viewport={revealViewport}
+              variants={{
+                hidden: {},
+                visible: {
+                  transition: {
+                    staggerChildren: 0.13,
+                  },
+                },
+              }}
+              className="relative isolate min-w-0"
+            >
               <div className="mb-3 hidden items-start gap-2 rounded-lg border border-[#cbd8ff] bg-[#eef2ff] px-3 py-2 transition-all duration-300 hover:border-[#496cbf]/50 hover:bg-[#e8edff] hover:shadow-[0_4px_14px_rgba(73,108,191,0.07)] dark:border-[#496cbf]/30 dark:bg-[#496cbf]/10 dark:hover:bg-[#496cbf]/15 lg:flex">
                 <Layers
                   size={13}
@@ -667,8 +885,16 @@ const AboutClientPage = () => {
 
               <div className="relative space-y-4 lg:space-y-3">
                 {expertise.map((item, index) => (
-                  <article
+                  <motion.article
                     key={item.title}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 28 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={revealViewport}
+                    transition={{
+                      duration: shouldReduceMotion ? 0 : 0.65,
+                      delay: shouldReduceMotion ? 0 : index * 0.1,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
                     style={{
                       "--card-top": `${6 + index * 0.875}rem`,
                     }}
@@ -707,15 +933,26 @@ const AboutClientPage = () => {
                     <p className="mt-4 break-words font-['Inter'] text-[12.5px] font-normal leading-[1.6] text-[#647795] transition-colors duration-300 group-hover/expertise:text-[#526681] dark:text-neutral-400 dark:group-hover/expertise:text-neutral-300 sm:mt-5 sm:text-[13.5px]">
                       {item.description}
                     </p>
-                  </article>
+                  </motion.article>
                 ))}
               </div>
-            </div>
+            </motion.div>
 
             {/* RIGHT: DEVELOPER PHILOSOPHY */}
-            <aside className="relative z-0 min-w-0 self-start">
+
+            <motion.aside
+              initial={shouldReduceMotion ? false : "hidden"}
+              whileInView="visible"
+              viewport={revealViewport}
+              variants={shouldReduceMotion ? undefined : rightVariants}
+              className="relative z-0 min-w-0 self-start"
+            >
               <div className="relative lg:sticky lg:top-24">
-                <div className="group/philosophy relative overflow-hidden rounded-[18px] border border-[#cbd8ff] bg-white p-5 shadow-[0_10px_30px_rgba(73,108,191,0.06)] transition-all duration-300 ease-out hover:-translate-y-[3px] hover:border-[#496cbf]/60 hover:shadow-[0_18px_40px_rgba(73,108,191,0.12)] dark:border-[#496cbf]/40 dark:bg-neutral-900 dark:hover:border-[#496cbf]/60 dark:hover:shadow-[0_18px_40px_rgba(0,0,0,0.2)] sm:rounded-[21px] sm:p-9 lg:p-9">
+                <motion.div
+                  whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+                  transition={{ duration: 0.35, ease: "easeOut" }}
+                  className="group/philosophy relative overflow-hidden rounded-[18px] border border-[#cbd8ff] bg-white p-5 shadow-[0_10px_30px_rgba(73,108,191,0.06)] transition-all duration-300 ease-out hover:border-[#496cbf]/60 hover:shadow-[0_18px_40px_rgba(73,108,191,0.12)] dark:border-[#496cbf]/40 dark:bg-neutral-900 dark:hover:border-[#496cbf]/60 dark:hover:shadow-[0_18px_40px_rgba(0,0,0,0.2)] sm:rounded-[21px] sm:p-9 lg:p-9"
+                >
                   <div className="pointer-events-none absolute left-0 top-0 h-[3px] w-full origin-left scale-x-0 bg-[#496cbf] transition-transform duration-500 group-hover/philosophy:scale-x-100" />
 
                   <div className="relative">
@@ -744,7 +981,20 @@ const AboutClientPage = () => {
 
                     <div className="my-6 h-px bg-[#e8edf5] transition-colors duration-300 group-hover/philosophy:bg-[#cbd8ff] dark:bg-neutral-800 dark:group-hover/philosophy:bg-[#496cbf]/30 sm:my-7" />
 
-                    <div className="space-y-0">
+                    <motion.div
+                      initial={shouldReduceMotion ? false : "hidden"}
+                      whileInView="visible"
+                      viewport={revealViewport}
+                      variants={{
+                        hidden: {},
+                        visible: {
+                          transition: {
+                            staggerChildren: 0.08,
+                          },
+                        },
+                      }}
+                      className="space-y-0"
+                    >
                       {principles.map((principle, index) => {
                         const descriptions = [
                           "Code that reads clearly and extends without friction.",
@@ -755,8 +1005,11 @@ const AboutClientPage = () => {
                         ];
 
                         return (
-                          <div
+                          <motion.div
                             key={principle.label}
+                            variants={
+                              shouldReduceMotion ? undefined : itemVariants
+                            }
                             className="group/principle flex min-w-0 items-start gap-3 border-b border-[#edf1f6] py-3.5 transition-all duration-300 last:border-b-0 hover:translate-x-1 hover:border-[#cbd8ff] dark:border-neutral-800 dark:hover:border-[#496cbf]/30"
                           >
                             <span
@@ -780,10 +1033,10 @@ const AboutClientPage = () => {
                                   ""}
                               </p>
                             </div>
-                          </div>
+                          </motion.div>
                         );
                       })}
-                    </div>
+                    </motion.div>
 
                     <div className="mt-4 flex flex-col items-start justify-between gap-3 border-t border-[#e8edf5] pt-4 transition-colors duration-300 group-hover/philosophy:border-[#cbd8ff] dark:border-neutral-800 dark:group-hover/philosophy:border-[#496cbf]/30 sm:flex-row sm:items-center">
                       <div className="flex items-center gap-2">
@@ -802,21 +1055,31 @@ const AboutClientPage = () => {
                       </span>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               </div>
-            </aside>
+            </motion.aside>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* =====================================================
             SECTION 05 — CAREER DIRECTION
         ====================================================== */}
 
-      <section className="bg-white pb-20 pt-12 transition-colors duration-300 dark:bg-[#090d16] sm:pb-24 sm:pt-16 lg:pb-28 lg:pt-20">
+      <motion.section
+        initial={revealInitial}
+        whileInView="visible"
+        viewport={revealViewport}
+        variants={sectionVariants}
+        transition={revealTransition}
+        className="bg-white pb-20 pt-12 transition-colors duration-300 dark:bg-[#090d16] sm:pb-24 sm:pt-16 lg:pb-28 lg:pt-20"
+      >
         <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-0">
           <div className="mb-12 flex flex-col items-start justify-between gap-5 sm:mb-16 lg:flex-row lg:items-end">
-            <div className="group/career">
+            <motion.div
+              variants={shouldReduceMotion ? undefined : leftVariants}
+              className="group/career"
+            >
               <div className="mb-6 flex items-center gap-3">
                 <span className="h-[2px] w-7 bg-[#496cbf] transition-all duration-300 group-hover/career:w-11" />
                 <span className="font-['JetBrains_Mono'] text-[10px] font-medium uppercase tracking-[0.025em] text-[#496cbf] transition-colors duration-300 group-hover/career:text-[#36569f] dark:group-hover/career:text-[#8ba5ed]">
@@ -832,23 +1095,42 @@ const AboutClientPage = () => {
               </h2>
 
               <div className="mt-4 h-[3px] w-14 rounded-full bg-[#e3e9f2] transition-all duration-300 group-hover/career:w-24 group-hover/career:bg-[#496cbf] dark:bg-neutral-800" />
-            </div>
+            </motion.div>
 
-            <div className="group/status inline-flex shrink-0 items-center gap-2 rounded-full border border-[#a7f3c2] bg-[#f0fdf5] px-4 py-2.5 transition-all duration-300 hover:-translate-y-1 hover:border-[#16c45b] hover:bg-[#e5fbed] hover:shadow-[0_6px_18px_rgba(22,196,91,0.12)] dark:border-[#166534]/50 dark:bg-[#052e16]/30 dark:hover:bg-[#052e16]/50">
+            <motion.div
+              variants={shouldReduceMotion ? undefined : rightVariants}
+              className="group/status inline-flex shrink-0 items-center gap-2 rounded-full border border-[#a7f3c2] bg-[#f0fdf5] px-4 py-2.5 transition-all duration-300 hover:-translate-y-1 hover:border-[#16c45b] hover:bg-[#e5fbed] hover:shadow-[0_6px_18px_rgba(22,196,91,0.12)] dark:border-[#166534]/50 dark:bg-[#052e16]/30 dark:hover:bg-[#052e16]/50"
+            >
               <span className="h-[7px] w-[7px] rounded-full bg-[#16c45b] transition-all duration-300 group-hover/status:scale-125 group-hover/status:shadow-[0_0_9px_rgba(22,196,91,0.6)]" />
               <span className="font-['JetBrains_Mono'] text-[9px] font-medium uppercase tracking-[0.025em] text-[#07833b] transition-colors duration-300 group-hover/status:text-[#056b30]">
                 Actively Seeking New Opportunities
               </span>
-            </div>
+            </motion.div>
           </div>
 
-          <div className="group/direction relative overflow-hidden rounded-[24px] border border-[#e0e8f3] bg-[#f7f9fc] px-6 py-9 shadow-[0_2px_12px_rgba(24,34,56,0.015)] transition-all duration-300 ease-out hover:-translate-y-[3px] hover:border-[#cbd8ff] hover:shadow-[0_16px_40px_rgba(73,108,191,0.08)] dark:border-neutral-800 dark:bg-[#101827] dark:hover:border-[#496cbf]/40 dark:hover:shadow-[0_16px_40px_rgba(0,0,0,0.2)] sm:px-10 sm:py-12 lg:px-16 lg:py-14">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 35 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={revealViewport}
+            transition={{
+              duration: shouldReduceMotion ? 0 : 0.75,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+            className="group/direction relative overflow-hidden rounded-[24px] border border-[#e0e8f3] bg-[#f7f9fc] px-6 py-9 shadow-[0_2px_12px_rgba(24,34,56,0.015)] transition-all duration-300 ease-out hover:border-[#cbd8ff] hover:shadow-[0_16px_40px_rgba(73,108,191,0.08)] dark:border-neutral-800 dark:bg-[#101827] dark:hover:border-[#496cbf]/40 dark:hover:shadow-[0_16px_40px_rgba(0,0,0,0.2)] sm:px-10 sm:py-12 lg:px-16 lg:py-14"
+          >
             <div className="pointer-events-none absolute left-0 top-0 h-[3px] w-full origin-left scale-x-0 bg-[#496cbf] transition-transform duration-500 group-hover/direction:scale-x-100" />
 
             <div className="relative ml-1 border-l-[2px] border-[#e0e7f0] pl-7 transition-colors duration-300 group-hover/direction:border-[#cbd8ff] sm:ml-0 sm:pl-12 lg:pl-20">
               <div className="absolute left-[-2px] top-0 h-[200px] w-[3px] rounded-full bg-[#496cbf] transition-all duration-300 group-hover/direction:w-[4px] group-hover/direction:shadow-[0_0_10px_rgba(73,108,191,0.25)] sm:h-[200px]" />
 
-              <div className="group/objective border-b border-[#e0e8f1] pb-8 transition-colors duration-300 hover:border-[#cbd8ff] sm:pb-9">
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, x: -15 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={revealViewport}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.6 }}
+                className="group/objective border-b border-[#e0e8f1] pb-8 transition-colors duration-300 hover:border-[#cbd8ff] sm:pb-9"
+              >
                 <div className="mb-5 flex items-center gap-2">
                   <span className="flex h-[24px] w-[24px] items-center justify-center rounded-[6px] bg-[#edf2ff] font-['JetBrains_Mono'] text-[10px] font-medium text-[#496cbf] transition-all duration-300 group-hover/objective:scale-110 group-hover/objective:bg-[#496cbf] group-hover/objective:text-white group-hover/objective:shadow-[0_4px_10px_rgba(73,108,191,0.18)] dark:bg-[#496cbf]/15">
                     01
@@ -867,9 +1149,18 @@ const AboutClientPage = () => {
                   clean architecture, production-grade development, and
                   long-term technical growth.
                 </p>
-              </div>
+              </motion.div>
 
-              <div className="group/preferences border-b border-[#e0e8f1] py-8 transition-colors duration-300 hover:border-[#cbd8ff] sm:py-9">
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, x: -15 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={revealViewport}
+                transition={{
+                  duration: shouldReduceMotion ? 0 : 0.6,
+                  delay: shouldReduceMotion ? 0 : 0.12,
+                }}
+                className="group/preferences border-b border-[#e0e8f1] py-8 transition-colors duration-300 hover:border-[#cbd8ff] sm:py-9"
+              >
                 <div className="mb-5 flex items-center gap-2">
                   <span className="flex h-[24px] w-[24px] items-center justify-center rounded-[6px] bg-[#edf2ff] font-['JetBrains_Mono'] text-[10px] font-medium text-[#496cbf] transition-all duration-300 group-hover/preferences:scale-110 group-hover/preferences:bg-[#496cbf] group-hover/preferences:text-white group-hover/preferences:shadow-[0_4px_10px_rgba(73,108,191,0.18)] dark:bg-[#496cbf]/15">
                     02
@@ -888,10 +1179,19 @@ const AboutClientPage = () => {
                   engineer who takes reliability seriously, I'd like to hear
                   about it.
                 </p>
-              </div>
+              </motion.div>
             </div>
 
-            <div className="mt-8 flex flex-col gap-6 sm:mt-10 lg:flex-row lg:items-center lg:justify-between">
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={revealViewport}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.6,
+                delay: shouldReduceMotion ? 0 : 0.15,
+              }}
+              className="mt-8 flex flex-col gap-6 sm:mt-10 lg:flex-row lg:items-center lg:justify-between"
+            >
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3 sm:gap-x-7">
                 <div className="group/role inline-flex cursor-default items-center gap-2 rounded-[7px] border border-[#c5d4ff] bg-[#eef2ff] px-3 py-1.5 transition-all duration-300 hover:-translate-y-1 hover:border-[#496cbf] hover:bg-[#e3eaff] hover:shadow-[0_5px_14px_rgba(73,108,191,0.12)] dark:border-[#496cbf]/40 dark:bg-[#496cbf]/10 dark:hover:bg-[#496cbf]/20">
                   <span className="h-[6px] w-[6px] rounded-full bg-[#496cbf] transition-all duration-300 group-hover/role:scale-125 group-hover/role:shadow-[0_0_7px_rgba(73,108,191,0.5)]" />
@@ -925,10 +1225,10 @@ const AboutClientPage = () => {
                   Open to meaningful work
                 </span>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
-      </section>
+      </motion.section>
     </main>
   );
 };

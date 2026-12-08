@@ -5,8 +5,9 @@ import Link from "next/link";
 import axios from "axios";
 import * as LucideIcons from "lucide-react";
 import { ArrowRight, ArrowUpRight, Rocket } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 
-function ServiceSkeleton() {
+const ServiceSkeleton = () => {
   return (
     <div
       className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6"
@@ -38,13 +39,23 @@ function ServiceSkeleton() {
       ))}
     </div>
   );
-}
+};
 
-function ServiceCard({ service }) {
+function ServiceCard({ service, index, reduceMotion }) {
   const Icon = LucideIcons[service.icon] || LucideIcons.HelpCircle;
 
   return (
-    <article className="group/service relative flex min-h-[232px] min-w-0 flex-col overflow-hidden rounded-[14px] border border-[#E1E8F3] bg-white p-[24px] shadow-[0_2px_8px_rgba(24,34,56,0.015)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#496CBF]/50 hover:shadow-[0_16px_40px_rgba(24,34,56,0.09)] dark:border-neutral-800 dark:bg-[#101827] dark:hover:border-[#496CBF]/50 dark:hover:shadow-[0_16px_40px_rgba(0,0,0,0.25)]">
+    <motion.article
+      initial={reduceMotion ? false : { opacity: 0, y: 28 }}
+      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{
+        duration: 0.9,
+        delay: reduceMotion ? 0 : (index % 3) * 0.12,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className="group/service relative flex min-h-[232px] min-w-0 flex-col overflow-hidden rounded-[14px] border border-[#E1E8F3] bg-white p-[24px] shadow-[0_2px_8px_rgba(24,34,56,0.015)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#496CBF]/50 hover:shadow-[0_16px_40px_rgba(24,34,56,0.09)] dark:border-neutral-800 dark:bg-[#101827] dark:hover:border-[#496CBF]/50 dark:hover:shadow-[0_16px_40px_rgba(0,0,0,0.25)]"
+    >
       <div className="pointer-events-none absolute left-0 top-0 h-[2px] w-full origin-left scale-x-0 bg-[#496CBF] transition-transform duration-500 ease-out group-hover/service:scale-x-100" />
 
       <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#EEF2FF] opacity-0 blur-2xl transition-all duration-500 group-hover/service:scale-125 group-hover/service:opacity-80 dark:bg-[#496CBF]/10" />
@@ -94,13 +105,25 @@ function ServiceCard({ service }) {
           SERVICE
         </span>
       </div>
-    </article>
+    </motion.article>
   );
 }
 
 const ServiceClientPage = () => {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  const reduceMotion = Boolean(useReducedMotion());
+
+  const sectionAnimation = {
+    initial: reduceMotion ? false : { opacity: 0, y: 32 },
+    whileInView: reduceMotion ? undefined : { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.12 },
+    transition: {
+      duration: 1,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -121,7 +144,11 @@ const ServiceClientPage = () => {
 
   return (
     <main className="w-full overflow-hidden bg-white transition-colors duration-300 dark:bg-[#0b1120]">
-      <section className="border-b border-[#edf1f7] bg-white px-5 pb-14 pt-16 transition-colors duration-300 dark:border-neutral-800 dark:bg-[#0b1120] sm:px-8 sm:pb-16 sm:pt-20 lg:px-10 lg:pb-20 lg:pt-24">
+      {/* Hero Section */}
+      <motion.section
+        {...sectionAnimation}
+        className="border-b border-[#edf1f7] bg-white px-5 pb-14 pt-16 transition-colors duration-300 dark:border-neutral-800 dark:bg-[#0b1120] sm:px-8 sm:pb-16 sm:pt-20 lg:px-10 lg:pb-20 lg:pt-24"
+      >
         <div className="mx-auto w-full max-w-[1280px]">
           <div className="group/hero max-w-[720px]">
             <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-[#c7d5ff] bg-[#eef2ff] px-4 py-2 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#496cbf]/60 hover:shadow-[0_5px_15px_rgba(73,108,191,0.1)] dark:border-[#496cbf]/40 dark:bg-[#496cbf]/10">
@@ -148,23 +175,36 @@ const ServiceClientPage = () => {
             </p>
           </div>
         </div>
-      </section>
+      </motion.section>
 
-      <section className="bg-[#f7f9fc] px-5 py-12 transition-colors duration-300 dark:bg-[#0d1423] sm:px-8 sm:py-14 lg:px-10 lg:py-16">
+      {/* Services Grid Section */}
+      <motion.section
+        {...sectionAnimation}
+        className="bg-[#f7f9fc] px-5 py-12 transition-colors duration-300 dark:bg-[#0d1423] sm:px-8 sm:py-14 lg:px-10 lg:py-16"
+      >
         <div className="mx-auto w-full max-w-[1280px]">
           {loading ? (
             <ServiceSkeleton />
           ) : (
             <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
               {services.map((service, index) => (
-                <ServiceCard key={index} service={service} />
+                <ServiceCard
+                  key={index}
+                  service={service}
+                  index={index}
+                  reduceMotion={reduceMotion}
+                />
               ))}
             </div>
           )}
         </div>
-      </section>
+      </motion.section>
 
-      <section className="bg-white px-5 py-14 transition-colors duration-300 dark:bg-[#0b1120] sm:px-8 sm:py-16 lg:px-10 lg:py-20">
+      {/* CTA Section */}
+      <motion.section
+        {...sectionAnimation}
+        className="bg-white px-5 py-14 transition-colors duration-300 dark:bg-[#0b1120] sm:px-8 sm:py-16 lg:px-10 lg:py-20"
+      >
         <div className="mx-auto w-full max-w-[1280px]">
           <div className="group/cta relative mx-auto w-full max-w-[760px] overflow-hidden rounded-[13px] border border-[#C7D2FE] bg-[#F8FAFF] px-6 py-10 text-center shadow-[0_2px_10px_rgba(73,108,191,0.025)] transition-all duration-300 ease-out hover:-translate-y-[3px] hover:border-[#496CBF]/50 hover:shadow-[0_16px_38px_rgba(73,108,191,0.1)] dark:border-[#496CBF]/30 dark:bg-[#101a2d] dark:hover:border-[#496CBF]/50 dark:hover:shadow-[0_16px_38px_rgba(0,0,0,0.2)] sm:px-10 sm:py-12 lg:px-14 lg:py-14">
             <div className="pointer-events-none absolute left-0 top-0 h-[3px] w-full origin-left scale-x-0 bg-[#496cbf] transition-transform duration-500 group-hover/cta:scale-x-100" />
@@ -198,7 +238,7 @@ const ServiceClientPage = () => {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
     </main>
   );
 };
